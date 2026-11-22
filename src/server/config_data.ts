@@ -2728,7 +2728,6 @@ const divisionData: DivisionSettings[] = [
     numAutoRelegate: 1,
     players: [
       "BarryBlanket",
-      "Decklad",
       "Poopyoldhag",
       "Roman",
       "Hepta",
