@@ -143,7 +143,6 @@ const divisionData: DivisionSettings[] = [
     numPlayoffRelegate: 1,
     numAutoRelegate: 0,
     players: [
-      'Da3mon',
       'Ravioli',
       'MLGCaptainVirgil',
       'Chaotic Hazel',
