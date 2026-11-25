@@ -936,6 +936,29 @@ const divisionData: DivisionSettings[] = [
       "ALICE",
     ]
   },
+  {
+    divisionName: "Gold 90",
+    competition: "tnp",
+    completed: false,
+    bestOf: 7,
+    oneMatchPerPair: true,
+    maxPointsPerMatch: 10,
+    numWinner: 0,
+    numAutoPromo: 1,
+    numPrizeMoney: 0,
+    numPlayoffPromo: 1,
+    numPlayoffRelegate: 1,
+    numAutoRelegate: 0,
+    players: [
+      "SEBIE",
+      "MRAK",
+      "AMELA",
+      "FELIX",
+      "HUNN14",
+      "MARTS",
+      "GERT",
+    ]
+  },
   
   // END GOLD
   // BEGIN SILVER
@@ -2089,6 +2112,47 @@ const divisionData: DivisionSettings[] = [
       "RICCARDO_DL",
     ]
   },
+  {
+    divisionName: "Oak 17",
+    competition: "tnp",
+    completed: false,
+    oneMatchPerPair: false,
+    bestOf: 5,
+    maxPointsPerMatch: 8,
+    numWinner: 1,
+    numAutoPromo: 0,
+    numPrizeMoney: 0,
+    numPlayoffPromo: 0,
+    numPlayoffRelegate: 0,
+    numAutoRelegate: 0,
+    players: [
+      "BLOODLUSTFAIL",
+      "TIFFYFLOWR",
+      "ADS20000",
+      "STNB",
+    ]
+  },
+  {
+    divisionName: "Birch 6",
+    competition: "tnp",
+    completed: false,
+    oneMatchPerPair: false,
+    bestOf: 5,
+    maxPointsPerMatch: 8,
+    numWinner: 1,
+    numAutoPromo: 0,
+    numPrizeMoney: 0,
+    numPlayoffPromo: 0,
+    numPlayoffRelegate: 0,
+    numAutoRelegate: 0,
+    players: [
+      "BLIZZY",
+      "NULLKID",
+      "K1VINS",
+      "BUMBOTAJS",
+    ]
+  },
+	
 
   // END TNP
   // BEGIN DAS LEAGUE
