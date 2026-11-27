@@ -2766,7 +2766,6 @@ const divisionData: DivisionSettings[] = [
     numAutoRelegate: 1,
     players: [
       "Zachgameswell",
-      "Tired",
       "Josh Tolles",
       "MarkTris",
       "Anpu",
