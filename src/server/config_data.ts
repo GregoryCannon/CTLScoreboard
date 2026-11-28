@@ -169,7 +169,6 @@ const divisionData: DivisionSettings[] = [
       'Casually',
       'Blingus',
       'Falseminute',
-      'Decklad',
       'Kingsman',
       'Liliana',
       'Vasco',
