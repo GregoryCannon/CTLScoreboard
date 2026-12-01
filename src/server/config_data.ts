@@ -896,7 +896,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Gold 88",
     competition: "tnp",
-    completed: false,
+    completed: true,
     bestOf: 5,
     oneMatchPerPair: false,
     maxPointsPerMatch: 8,
@@ -1324,7 +1324,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Silver 91",
     competition: "tnp",
-    completed: false,
+    completed: true,
     bestOf: 5,
     oneMatchPerPair: false,
     maxPointsPerMatch: 8,
@@ -1756,7 +1756,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Bronze 101",
     competition: "tnp",
-    completed: false,
+    completed: true,
     oneMatchPerPair: true,
     maxPointsPerMatch: 10,
     bestOf: 7,
@@ -2092,7 +2092,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Elm 25",
     competition: "tnp",
-    completed: false,
+    completed: true,
     oneMatchPerPair: false,
     bestOf: 5,
     maxPointsPerMatch: 8,
