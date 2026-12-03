@@ -1362,7 +1362,6 @@ const divisionData: DivisionSettings[] = [
       "NEINGEBEN",
 	  "JACQUES",
       "CONDENSED_ARIN",
-      "LEYMBDA",
     ]
   },
   // END SILVER
