@@ -3118,6 +3118,7 @@ const restreamerRole: string[] = [
   "mendion#0",
   "mfrerck#0",
   "micetro#0",
+  "miiiiiiiiiiiiiiiiiiiiiiiiiichael#0",
   "mikdagreat#0",
   "minertyler100#0",
   "minikey1219#0",
