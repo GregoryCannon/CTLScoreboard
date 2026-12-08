@@ -368,6 +368,40 @@ const divisionData: DivisionSettings[] = [
       "LILIANA",
     ]
   },
+  {
+    divisionName: "Roentgenium 7",
+    competition: "tnp",
+    completed: true,
+    bestOf: 7,
+    oneMatchPerPair: true,
+    maxPointsPerMatch: 10,
+    numWinner: 1,
+    numPrizeMoney: 0,
+    numAutoPromo: 0,
+    numPlayoffPromo: 0,
+    numPlayoffRelegate: 0,
+    numAutoRelegate: 0,
+    players: [
+	  "MELONSODA",
+	  "KASANETETO123",
+  	  "FALSEMINUTE",
+	  "COKI",
+	  "M149",
+	  "ARISZ",
+	  "MORELANDO",
+	  "DARK_SHADOW",
+	  "LAYLAIRISH",
+	  "BLINGUS",
+	  "LILIANA",
+	  "MATHWIZ",
+	  "RAVALO",
+	  "SNOWYTETRIS",
+	  "VIOLET_TET",
+	  "NIA",
+	  "PETERTHECHAIR",
+	]
+  },
+	
 
   // BEGIN GOLD
 
