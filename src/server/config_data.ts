@@ -371,7 +371,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Roentgenium 7",
     competition: "tnp",
-    completed: true,
+    completed: false,
     bestOf: 7,
     oneMatchPerPair: true,
     maxPointsPerMatch: 10,
@@ -985,7 +985,6 @@ const divisionData: DivisionSettings[] = [
     players: [
       "SEBIE",
       "MRAK",
-      "AMELA",
       "FELIX",
       "HUNN14",
       "MARTS",
