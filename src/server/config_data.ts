@@ -392,6 +392,7 @@ const divisionData: DivisionSettings[] = [
 	  "DARK_SHADOW",
 	  "LAYLAIRISH",
 	  "BLINGUS",
+	  "TALVOT",
 	  "LILIANA",
 	  "MATHWIZ",
 	  "RAVALO",
