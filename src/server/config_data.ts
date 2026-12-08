@@ -396,6 +396,7 @@ const divisionData: DivisionSettings[] = [
 	  "MATHWIZ",
 	  "RAVALO",
 	  "SNOWYTETRIS",
+	  "JAYPLAYSTETRIS",
 	  "VIOLET_TET",
 	  "NIA",
 	  "PETERTHECHAIR",
