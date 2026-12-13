@@ -3048,7 +3048,7 @@ const restreamerRole: string[] = [
   "boxie3210#0",
   "brantheepic#0",
   "bunnyboing#0",
-  "burritodad#0",
+  "calliopemori#0",
   "casually#0",
   "catsugiri#0",
   "catvinity#0",
