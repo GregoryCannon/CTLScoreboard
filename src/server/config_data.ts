@@ -3223,6 +3223,7 @@ const restreamerRole: string[] = [
   "tstorm281#0",
   "tugi#0",
   "tweak_beacon#0",
+  "twigxcabaret#0",
   "tyow#0",
   "unor1ginalname#0",
   "upchessbyabzolute13#0",
