@@ -37,15 +37,99 @@ class RegistrationAndMatchBot {
     for (const divisionName of competition.registrationBotInfo.divisions) {
       this.#divisions[divisionName] = [];
     }
-    
-    this.#registrationBot.once("ready", async () => this.#registrationBotReady(compSuffix));
+
+    const signUpChannelId = process.env[`SIGNUP_CHANNEL_${compSuffix}`];
+    const commandChannelId = process.env[`COMMAND_CHANNEL_${compSuffix}`];
+
+    // Client & gateway lifecycle diagnostics
+    this.#registrationBot.on("error", error => {
+      this.#logWithSuffix(`Client error: ${error.message}`);
+      console.error(error);
+    });
+    this.#registrationBot.on("warn", info => {
+      this.#logWithSuffix(`Client warn: ${info}`);
+    });
+    this.#registrationBot.on("invalidated", () => {
+      this.#logWithSuffix("Client session invalidated!");
+    });
+    this.#registrationBot.on("shardReady", id => {
+      this.#logWithSuffix(`Shard ${id} ready`);
+    });
+    this.#registrationBot.on("shardDisconnect", (event, id) => {
+      this.#logWithSuffix(
+        `Shard ${id} disconnected (code=${event.code}, reason=${event.reason || "none"}, wasClean=${event.wasClean})`
+      );
+    });
+    this.#registrationBot.on("shardReconnecting", id => {
+      this.#logWithSuffix(`Shard ${id} reconnecting...`);
+    });
+    this.#registrationBot.on("shardResume", (id, replayedEvents) => {
+      this.#logWithSuffix(`Shard ${id} resumed (replayedEvents=${replayedEvents})`);
+    });
+    this.#registrationBot.on("shardError", (error, shardId) => {
+      this.#logWithSuffix(`Shard ${shardId} error: ${error.message}`);
+      console.error(error);
+    });
+    this.#registrationBot.on("rateLimit", rateLimitData => {
+      this.#logWithSuffix(
+        `Rate limit hit: ${rateLimitData.method} ${rateLimitData.route} (timeout=${rateLimitData.timeout}ms, global=${rateLimitData.global})`
+      );
+    });
+
+    // Reaction & raw gateway diagnostics
+    this.#registrationBot.on("messageReactionAdd", (reaction, user) => {
+      this.#logWithSuffix(
+        `messageReactionAdd: channel=${reaction.message.channelId} msg=${reaction.message.id} emoji=${reaction.emoji.name} user=${user.username ?? user.id} (bot=${user.bot}, reactionPartial=${reaction.partial}, msgPartial=${reaction.message.partial})`
+      );
+    });
+    this.#registrationBot.on(
+      "raw",
+      (packet: { t?: string | null; d?: Record<string, unknown> }) => {
+        if (packet.t === "MESSAGE_REACTION_ADD") {
+          const d = packet.d ?? {};
+          const emoji = d.emoji as { name?: string } | undefined;
+          this.#logWithSuffix(
+            `RAW MESSAGE_REACTION_ADD: channel=${d.channel_id} msg=${d.message_id} user=${d.user_id} emoji=${emoji?.name}`
+          );
+        } else if (packet.t === "MESSAGE_CREATE") {
+          const d = packet.d ?? {};
+          if (d.channel_id === commandChannelId || d.channel_id === signUpChannelId) {
+            const author = d.author as { username?: string } | undefined;
+            const content = typeof d.content === "string" ? d.content : "";
+            this.#logWithSuffix(
+              `RAW MESSAGE_CREATE: channel=${d.channel_id} msg=${d.id} author=${author?.username} contentLen=${content.length}`
+            );
+          }
+        }
+      }
+    );
+
+    this.#registrationBot.once("ready", async () => {
+      try {
+        await this.#registrationBotReady(compSuffix);
+      } catch (error) {
+        this.#logWithSuffix(`Error in ready handler: ${(error as Error).message}`);
+        console.error(error);
+      }
+    });
 
     // Incoming message handler
-    this.#registrationBot.on("messageCreate", async msg => this.#registrationBotMessageCreate(msg, compSuffix));
+    this.#registrationBot.on("messageCreate", async msg => {
+      try {
+        await this.#registrationBotMessageCreate(msg, compSuffix);
+      } catch (error) {
+        this.#logWithSuffix(`Error in messageCreate handler: ${(error as Error).message}`);
+        console.error(error);
+      }
+    });
 
     // Start the bot!
     const token = process.env[`DISCORD_TOKEN_${compSuffix}`];
-    this.#registrationBot.login(token);
+    this.#logWithSuffix(`Logging in registration bot (token present: ${Boolean(token)})`);
+    this.#registrationBot.login(token).catch(error => {
+      this.#logWithSuffix(`Login failed: ${(error as Error).message}`);
+      console.error(error);
+    });
   }
 
   reportMatch(match: Match) {
@@ -94,13 +178,18 @@ class RegistrationAndMatchBot {
   }
 
   async #registrationBotReady(compSuffix: string): Promise<void> {
-    this.#logWithSuffix("Registration bot is online!");
+    this.#logWithSuffix(`Registration bot is online! (user=${this.#registrationBot.user?.tag})`);
 
     const dataStoreId = process.env[`DATA_STORE_CHANNEL_${compSuffix}`];
     const dataStoreBackupId =
       process.env[`DATA_STORE_BACKUP_CHANNEL_${compSuffix}`];
     const signUpChannelId = process.env[`SIGNUP_CHANNEL_${compSuffix}`];
     const reportingChannelId = process.env[`REPORTING_CHANNEL_${compSuffix}`];
+    const commandChannelId = process.env[`COMMAND_CHANNEL_${compSuffix}`];
+
+    this.#logWithSuffix(
+      `Configured channel IDs: dataStore=${dataStoreId}, backup=${dataStoreBackupId}, reporting=${reportingChannelId}, signup=${signUpChannelId}, command=${commandChannelId}`
+    );
 
     // Maybe load data from data store channel
     this.#dataStoreChannel = await this.#fetchChannelData(dataStoreId);
@@ -108,8 +197,18 @@ class RegistrationAndMatchBot {
     this.#reportingChannel = await this.#fetchChannelData(reportingChannelId);
     this.#signUpChannel = await this.#fetchChannelData(signUpChannelId);
 
-    this.#loadRegistrationData();
-    this.#configureSignUpMessages();
+    this.#logWithSuffix(
+      `Fetched channels: dataStore=${Boolean(this.#dataStoreChannel)}, backup=${Boolean(this.#dataStoreBackupChannel)}, reporting=${Boolean(this.#reportingChannel)}, signup=${Boolean(this.#signUpChannel)}`
+    );
+
+    this.#loadRegistrationData().catch(error => {
+      this.#logWithSuffix(`Error in #loadRegistrationData: ${(error as Error).message}`);
+      console.error(error);
+    });
+    this.#configureSignUpMessages().catch(error => {
+      this.#logWithSuffix(`Error in #configureSignUpMessages: ${(error as Error).message}`);
+      console.error(error);
+    });
   }
 
   async #registrationBotMessageCreate(msg: Message, compSuffix: string): Promise<void> {
@@ -118,7 +217,9 @@ class RegistrationAndMatchBot {
       return;
     }
 
-    this.#logWithSuffix("got message: " + msg.content);
+    this.#logWithSuffix(
+      `got message in command channel: author=${msg.author.username} (bot=${msg.author.bot}) content=${JSON.stringify(msg.content)}`
+    );
     if (msg.content == "!who") {
       msg.channel.send(msg.author.username + "#" + msg.author.discriminator);
     }
@@ -254,12 +355,15 @@ class RegistrationAndMatchBot {
     }
 
     // Reset the channel and send sign-up messages
+    this.#logWithSuffix(`Configuring signup messages in channel ${channel.id}`);
     try {
       await this.#clearChannel(channel);
+      this.#logWithSuffix("Finished clearing signup channel");
     } catch (error) {
       if (error instanceof DiscordAPIError && error.code === 50034) {
         this.#logWithSuffix(`Some messages too old to be cleared from signup channel`);
       } else {
+        this.#logWithSuffix(`Error clearing signup channel: ${(error as Error).message}`);
         console.error(error);
       }
     }
@@ -275,8 +379,20 @@ class RegistrationAndMatchBot {
         const message = await channel.send(messageString);
         await message.react(MAIN_EMOJI);
         const collector = message.createReactionCollector();
-        collector.on("collect", () => {
-          this.#checkForReactions(divisionName, message);
+        this.#logWithSuffix(`Attached reaction collector for division ${divisionName} (msg=${message.id})`);
+        collector.on("collect", (reaction, user) => {
+          this.#logWithSuffix(
+            `Collector [${divisionName}] collect fired: emoji=${reaction.emoji.name} user=${user.username} (bot=${user.bot}) msg=${message.id}`
+          );
+          this.#checkForReactions(divisionName, message).catch(error => {
+            this.#logWithSuffix(`Error in #checkForReactions (${divisionName}): ${(error as Error).message}`);
+            console.error(error);
+          });
+        });
+        collector.on("end", (collected, reason) => {
+          this.#logWithSuffix(
+            `Collector [${divisionName}] ENDED! reason=${reason}, collected=${collected.size}, msg=${message.id}`
+          );
         });
 
         await this.#sleep(100);
@@ -286,10 +402,25 @@ class RegistrationAndMatchBot {
       const infoMsg = await channel.send(
         LINE_ASCII + "\nReact here to confirm whether you're signed up"
       );
-      infoMsg.react(INFO_EMOJI);
+      infoMsg.react(INFO_EMOJI).catch(error => {
+        this.#logWithSuffix(`Error reacting to infoMsg: ${(error as Error).message}`);
+        console.error(error);
+      });
       const infoCollector = infoMsg.createReactionCollector();
-      infoCollector.on("collect", () => {
-        this.#checkForInfoReacts(infoMsg);
+      this.#logWithSuffix(`Attached info reaction collector (msg=${infoMsg.id})`);
+      infoCollector.on("collect", (reaction, user) => {
+        this.#logWithSuffix(
+          `Collector [info] collect fired: emoji=${reaction.emoji.name} user=${user.username} (bot=${user.bot}) msg=${infoMsg.id}`
+        );
+        this.#checkForInfoReacts(infoMsg).catch(error => {
+          this.#logWithSuffix(`Error in #checkForInfoReacts: ${(error as Error).message}`);
+          console.error(error);
+        });
+      });
+      infoCollector.on("end", (collected, reason) => {
+        this.#logWithSuffix(
+          `Collector [info] ENDED! reason=${reason}, collected=${collected.size}, msg=${infoMsg.id}`
+        );
       });
 
       // Cancel registration button
@@ -297,30 +428,58 @@ class RegistrationAndMatchBot {
         "React here to cancel your signup"
       );
       await channel.send(LINE_ASCII);
-      cancelMsg.react(CANCEL_EMOJI);
-      const cancelCollector = cancelMsg.createReactionCollector();
-      cancelCollector.on("collect", () => {
-        this.#checkForCancelReacts(cancelMsg);
+      cancelMsg.react(CANCEL_EMOJI).catch(error => {
+        this.#logWithSuffix(`Error reacting to cancelMsg: ${(error as Error).message}`);
+        console.error(error);
       });
+      const cancelCollector = cancelMsg.createReactionCollector();
+      this.#logWithSuffix(`Attached cancel reaction collector (msg=${cancelMsg.id})`);
+      cancelCollector.on("collect", (reaction, user) => {
+        this.#logWithSuffix(
+          `Collector [cancel] collect fired: emoji=${reaction.emoji.name} user=${user.username} (bot=${user.bot}) msg=${cancelMsg.id}`
+        );
+        this.#checkForCancelReacts(cancelMsg).catch(error => {
+          this.#logWithSuffix(`Error in #checkForCancelReacts: ${(error as Error).message}`);
+          console.error(error);
+        });
+      });
+      cancelCollector.on("end", (collected, reason) => {
+        this.#logWithSuffix(
+          `Collector [cancel] ENDED! reason=${reason}, collected=${collected.size}, msg=${cancelMsg.id}`
+        );
+      });
+      this.#logWithSuffix("Finished configuring signup messages and collectors");
     } else {
       channel.send(this.#competition.registrationBotInfo.registrationClosedMessage);
     }
   }
 
   async #forEachReactionUser(message: Message, consumerFunction: (user: User) => Promise<void>) {
+    this.#logWithSuffix(
+      `#forEachReactionUser msg=${message.id}: cachedReactions=${message.reactions.cache.size}`
+    );
     // Get the reactions on that message
     for (const [_, reaction] of message.reactions.cache) {
       const users = await reaction.users.fetch();
+      this.#logWithSuffix(
+        `Fetched ${users.size} user(s) for emoji=${reaction.emoji.name} on msg=${message.id}`
+      );
       // Loop through the users that reacted
       for (const [_, user] of users) {
         if (!user.bot) {
           const nameFormatted = user.username + "#" + user.discriminator;
           this.#logWithSuffix("FOUND REACTION: " + nameFormatted);
 
-          consumerFunction(user);
+          consumerFunction(user).catch(error => {
+            this.#logWithSuffix(`Error processing reaction for ${nameFormatted}: ${(error as Error).message}`);
+            console.error(error);
+          });
           // Schedule the reaction to be deleted
           setTimeout(() => {
-            reaction.users.remove(user.id);
+            reaction.users.remove(user.id).catch(error => {
+              this.#logWithSuffix(`Error removing reaction for ${nameFormatted}: ${(error as Error).message}`);
+              console.error(error);
+            });
           }, HIDE_REACTION_DELAY_MS);
         }
       }
@@ -328,16 +487,24 @@ class RegistrationAndMatchBot {
   }
 
   async #sendTemporaryMessage(channel: TextChannel, messageText: string) {
-    const confirmationMessage = await channel.send(messageText);
-    setTimeout(() => {
-      confirmationMessage.delete();
-    }, DELAY_MS);
+    try {
+      const confirmationMessage = await channel.send(messageText);
+      setTimeout(() => {
+        confirmationMessage.delete().catch(error => {
+          this.#logWithSuffix(`Error deleting temporary message: ${(error as Error).message}`);
+          console.error(error);
+        });
+      }, DELAY_MS);
+    } catch (error) {
+      this.#logWithSuffix(`Error sending temporary message: ${(error as Error).message}`);
+      console.error(error);
+    }
   }
 
   async #checkForReactions(divisionName: string, message: Message) {
     this.#logWithSuffix("Checking for reactions");
 
-    this.#forEachReactionUser(message, async user => {
+    await this.#forEachReactionUser(message, async user => {
       const formattedUser = this.#formatUser(user);
       if (
         this.#getExistingDivision(formattedUser) == null ||
@@ -364,7 +531,7 @@ class RegistrationAndMatchBot {
   }
 
   async #checkForCancelReacts(cancelMsg: Message) {
-    this.#forEachReactionUser(cancelMsg, async user => {
+    await this.#forEachReactionUser(cancelMsg, async user => {
       const formattedUser = this.#formatUser(user);
 
       // Wipe the player from registration lists
@@ -380,7 +547,7 @@ class RegistrationAndMatchBot {
   }
 
   async #checkForInfoReacts(infoMsg: Message) {
-    this.#forEachReactionUser(infoMsg, async user => {
+    await this.#forEachReactionUser(infoMsg, async user => {
       const formattedUser = this.#formatUser(user);
       const existingDivision = this.#getExistingDivision(formattedUser);
       if (existingDivision == null) {
@@ -472,7 +639,10 @@ class RegistrationAndMatchBot {
       msgs.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
       for (const [_, message] of msgs) {
         if (message.author.bot) {
-          message.delete();
+          message.delete().catch(error => {
+            this.#logWithSuffix(`Error deleting old data store message: ${(error as Error).message}`);
+            console.error(error);
+          });
         }
       }
     });
