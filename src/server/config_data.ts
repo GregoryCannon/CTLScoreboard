@@ -993,6 +993,48 @@ const divisionData: DivisionSettings[] = [
       "GERT",
     ]
   },
+  {
+    divisionName: "Gold 91",
+    competition: "tnp",
+    completed: false,
+    bestOf: 5,
+    oneMatchPerPair: false,
+    maxPointsPerMatch: 8,
+    numWinner: 0,
+    numAutoPromo: 1,
+    numPrizeMoney: 0,
+    numPlayoffPromo: 1,
+    numPlayoffRelegate: 1,
+    numAutoRelegate: 0,
+    players: [
+      "MANTASKUTOP",
+      "DOBREEE",
+      "LIPTONEQ",
+      "NIGHTLYVIVSTAR",
+      "PLACEHOLDER",
+    ]
+  },
+  {
+    divisionName: "Gold 92",
+    competition: "tnp",
+    completed: false,
+    bestOf: 5,
+    oneMatchPerPair: false,
+    maxPointsPerMatch: 8,
+    numWinner: 0,
+    numAutoPromo: 1,
+    numPrizeMoney: 0,
+    numPlayoffPromo: 1,
+    numPlayoffRelegate: 1,
+    numAutoRelegate: 0,
+    players: [
+      "MIKAWAY",
+      "ZAVIER",
+      "GENIALERGANDALF",
+      "ALICE",
+      "JADE",
+    ]
+  },
   
   // END GOLD
   // BEGIN SILVER
