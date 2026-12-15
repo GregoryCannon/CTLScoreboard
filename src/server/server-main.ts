@@ -48,10 +48,13 @@ const db = monk(process.env.DB_URI || "localhost:27017/ctl-matches");
 const matchListDb = db.get<Match>("matchList"); // List of matches in JSON form
 const penaltyDb = db.get<Penalty>("penalty"); // List of players and their penalty points
 
-// Configure the reporting/signup Discord bots
+// Reporting/signup Discord bots (initialized after startup standings calculation so it doesn't block Discord heartbeats)
 const discordBots: Record<string, RegistrationAndMatchBot> = {};
-for (let comp of competitions) {
-  discordBots[comp.abbreviation] = new RegistrationAndMatchBot(comp);
+
+function initializeDiscordBots() {
+  for (let comp of competitions) {
+    discordBots[comp.abbreviation] = new RegistrationAndMatchBot(comp);
+  }
 }
 
 // Add discord authentication router
@@ -327,7 +330,11 @@ app.post("/api/match-data", async function(req, res) {
         log("Could not report new match -- invalid competition");
       } else {
         log("Reporting new match, competition =", comp);
-        discordBots[comp].reportMatch(newMatch);
+        if (discordBots[comp]) {
+          discordBots[comp].reportMatch(newMatch);
+        } else {
+          log("Could not report new match -- Discord bot not initialized yet");
+        }
       }
 
       const responseBody = {
@@ -487,6 +494,7 @@ async function initialSetup() {
   } else {
     log("!!!! Sev 0 - Data already corrupted on startup");
   }
+  initializeDiscordBots();
 }
 
 initialSetup();
