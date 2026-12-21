@@ -953,7 +953,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Gold 89",
     competition: "tnp",
-    completed: false,
+    completed: true,
     bestOf: 5,
     oneMatchPerPair: false,
     maxPointsPerMatch: 8,
@@ -1011,7 +1011,7 @@ const divisionData: DivisionSettings[] = [
       "DOBREEE",
       "LIPTONEQ",
       "NIGHTLYVIVSTAR",
-      "PLACEHOLDER",
+      "MICHAEL",
     ]
   },
   {
@@ -1423,7 +1423,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Silver 92",
     competition: "tnp",
-    completed: false,
+    completed: true,
     bestOf: 5,
     oneMatchPerPair: false,
     maxPointsPerMatch: 8,
@@ -1854,7 +1854,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Bronze 102",
     competition: "tnp",
-    completed: false,
+    completed: true,
     oneMatchPerPair: true,
     maxPointsPerMatch: 10,
     bestOf: 7,
@@ -1878,7 +1878,7 @@ const divisionData: DivisionSettings[] = [
   {
     divisionName: "Bronze 103",
     competition: "tnp",
-    completed: false,
+    completed: true,
     oneMatchPerPair: false,
     maxPointsPerMatch: 8,
     bestOf: 5,
