@@ -1480,7 +1480,7 @@ const divisionData: DivisionSettings[] = [
       "CALEBSGAMESANDSTUFF",
       "321MRHAATZ",
 	  "SPACEANAND",
-      "PLACEHOLDER",
+      "VINZCHILLIN",
     ]
   },
   // END SILVER
