@@ -1441,6 +1441,48 @@ const divisionData: DivisionSettings[] = [
       "CONDENSED_ARIN",
     ]
   },
+  {
+    divisionName: "Silver 93",
+    competition: "tnp",
+    completed: false,
+    bestOf: 5,
+    oneMatchPerPair: false,
+    maxPointsPerMatch: 8,
+    numWinner: 0,
+    numAutoPromo: 1,
+    numPrizeMoney: 0,
+    numPlayoffPromo: 1,
+    numPlayoffRelegate: 1,
+    numAutoRelegate: 0,
+    players: [
+      "SUPERSTEP",
+      "ASHLEYYYY",
+      "NEINGEBEN",
+	  "SCRAWNY",
+      "SHIA517",
+    ]
+  },
+  {
+    divisionName: "Silver 94",
+    competition: "tnp",
+    completed: false,
+    bestOf: 5,
+    oneMatchPerPair: false,
+    maxPointsPerMatch: 8,
+    numWinner: 0,
+    numAutoPromo: 1,
+    numPrizeMoney: 0,
+    numPlayoffPromo: 1,
+    numPlayoffRelegate: 1,
+    numAutoRelegate: 0,
+    players: [
+      "SWIFTSLAYER",
+      "CALEBSGAMESANDSTUFF",
+      "321MRHAATZ",
+	  "SPACEANAND",
+      "PLACEHOLDER",
+    ]
+  },
   // END SILVER
   // BEGIN BRONZE
 
@@ -1896,7 +1938,28 @@ const divisionData: DivisionSettings[] = [
       "VANGERISU-DESU",
     ]
   },
-  
+  {
+    divisionName: "Bronze 104",
+    competition: "tnp",
+    completed: false,
+    oneMatchPerPair: false,
+    maxPointsPerMatch: 8,
+    bestOf: 5,
+    numWinner: 0,
+    numAutoPromo: 1,
+    numPrizeMoney: 0,
+    numPlayoffPromo: 1,
+    numPlayoffRelegate: 0,
+    numAutoRelegate: 0,
+    players: [
+      "MIKOMALO",
+      "CORE",
+      "MEES",
+      "ZEROSIDED",
+	  "SROT",
+      "JAWNNJAWN",
+    ]
+  },
   // END BRONZE
   // BEGIN BEGINNER
 
