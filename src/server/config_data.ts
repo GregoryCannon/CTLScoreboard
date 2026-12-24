@@ -3246,6 +3246,7 @@ const restreamerRole: string[] = [
   "majoneee#0",
   "marfram#0",
   "mariachilocot#0",
+  "mark_tris#0",
   "marts6845#0",
   "mathmaster13#0",
   "mathwiz100#0",
